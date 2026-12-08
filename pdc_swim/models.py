@@ -241,7 +241,10 @@ def save_comment(
     swimmer_key: str, date: str, epreuve: str, bassin: str, temps: str,
     comment: str, username: str,
 ) -> None:
-    """Enregistre (insert ou update) le commentaire d'une course. Autorise la remise a vide."""
+    """Enregistre (insert ou update) le commentaire d'une course.
+
+    Un commentaire vide supprime la ligne (comme pour les mouvements) au lieu de la garder.
+    """
     now = datetime.now(timezone.utc).isoformat()
     with rx.session() as session:
         existing = session.exec(
@@ -253,7 +256,10 @@ def save_comment(
                 RaceComment.temps == temps,
             )
         ).first()
-        if existing:
+        if not comment.strip():
+            if existing:
+                session.delete(existing)
+        elif existing:
             existing.comment = comment
             existing.updated_by = username
             existing.updated_at = now
@@ -282,6 +288,8 @@ def restore_comments(rows: list[dict]) -> int:
     count = 0
     with rx.session() as session:
         for row in rows:
+            if not (row.get("comment") or "").strip():
+                continue  # les sauvegardes anciennes peuvent contenir des commentaires vides
             existing = session.exec(
                 select(RaceComment).where(
                     RaceComment.swimmer_key == row["swimmer_key"],
