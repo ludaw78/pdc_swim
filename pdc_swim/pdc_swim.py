@@ -1514,6 +1514,12 @@ class State(rx.State):
         finally:
             async with self:
                 self.loading = False
+                nage = self.selected_nage_state
+        if nage:
+            # Sur une page nage : les classements viennent d'etre effaces, les recharger
+            # tout de suite (nav_to_nage) et redessiner le graphe avec les nouveaux temps.
+            yield State.nav_to_nage(nage)
+            yield State.render_chart
 
     # ── Top 10 ────────────────────────────────────────────────────────────────
 
