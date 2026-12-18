@@ -68,8 +68,9 @@ SWIMMERS = {
     "nathan":   {"name": "Nathan",   "birth_year": 2007, "gender": "M", "ffn_id": "2620213",  "photo": "photo_nathan.jpg"},
     "lise":     {"name": "Lise",     "birth_year": 2007, "gender": "F", "ffn_id": "2484563",  "photo": "photo_lise.jpg"},
     "anna":     {"name": "Anna",     "birth_year": 2011, "gender": "F", "ffn_id": "3232603",  "photo": "photo_anna.jpg"},
-    # Alumni : anciens nageurs du club, affiches dans leur propre section sur l'accueil
-    "olivia":   {"name": "Olivia",   "birth_year": 2010, "gender": "F", "ffn_id": "3221505",  "photo": "photo_olivia.jpg", "alumni": True},
+    # Hors groupe Philippe : affiches dans leur propre section sur l'accueil
+    "olivia":   {"name": "Olivia",   "birth_year": 2010, "gender": "F", "ffn_id": "3221505",  "photo": "photo_olivia.jpg", "hors_groupe": True},
+    "oscar":    {"name": "Oscar",    "birth_year": 2015, "gender": "M", "ffn_id": "3964983",  "photo": "photo_oscar.jpg", "hors_groupe": True},
 }
 
 # Intensite (en %) du bleu sur les boutons de nage : du plus faible au plus fort resultat du nageur
@@ -1723,6 +1724,16 @@ def thin_divider() -> rx.Component:
     une bordure est, elle, arrondie a une epaisseur constante."""
     return rx.box(width="100%", height="0", border_top="1px solid var(--gray-a6)")
 
+def nage_group(nages) -> rx.Component:
+    """Groupe de boutons d'une nage precede de son trait ; rien si le nageur ne l'a jamais nagee."""
+    return rx.cond(
+        nages.length() > 0,
+        rx.fragment(
+            thin_divider(),
+            rx.grid(rx.foreach(nages, nage_button), columns="2", spacing="2", width="100%"),
+        ),
+    )
+
 def ranking_value_ui(value: rx.Var, color: str) -> rx.Component:
     """Affiche un rang de classement, ou un spinner pendant son chargement
     (evite l'impression de bug pendant le court delai de recuperation FFN).
@@ -2251,7 +2262,7 @@ def index():
                         rx.text("Garçons", font_size="0.8em", font_weight="bold", color=rx.color("gray", 10), padding_x="1em"),
                         rx.vstack(
                             *[swimmer_card(k, v) for k, v in sorted(
-                                ((k, v) for k, v in SWIMMERS.items() if v["gender"] == "M" and not v.get("alumni")),
+                                ((k, v) for k, v in SWIMMERS.items() if v["gender"] == "M" and not v.get("hors_groupe")),
                                 key=lambda x: x[1]["birth_year"], reverse=True
                             )],
                             spacing="2", width="100%", padding_x="1em",
@@ -2259,15 +2270,15 @@ def index():
                         rx.text("Filles", font_size="0.8em", font_weight="bold", color=rx.color("gray", 10), padding_x="1em", padding_top="0.5em"),
                         rx.vstack(
                             *[swimmer_card(k, v) for k, v in sorted(
-                                ((k, v) for k, v in SWIMMERS.items() if v["gender"] == "F" and not v.get("alumni")),
+                                ((k, v) for k, v in SWIMMERS.items() if v["gender"] == "F" and not v.get("hors_groupe")),
                                 key=lambda x: x[1]["birth_year"], reverse=True
                             )],
                             spacing="2", width="100%", padding_x="1em",
                         ),
-                        rx.text("Alumni", font_size="0.8em", font_weight="bold", color=rx.color("gray", 10), padding_x="1em", padding_top="0.5em"),
+                        rx.text("Hors groupe Philippe", font_size="0.8em", font_weight="bold", color=rx.color("gray", 10), padding_x="1em", padding_top="0.5em"),
                         rx.vstack(
                             *[swimmer_card(k, v) for k, v in sorted(
-                                ((k, v) for k, v in SWIMMERS.items() if v.get("alumni")),
+                                ((k, v) for k, v in SWIMMERS.items() if v.get("hors_groupe")),
                                 key=lambda x: x[1]["birth_year"], reverse=True
                             )],
                             spacing="2", width="100%", padding_x="1em",
@@ -2301,14 +2312,10 @@ def index():
                                 State.available_nages.length() > 0,
                                 rx.vstack(
                                     rx.grid(rx.foreach(State.nages_nl,  nage_button), columns="2", spacing="2", width="100%"),
-                                    thin_divider(),
-                                    rx.grid(rx.foreach(State.nages_bra, nage_button), columns="2", spacing="2", width="100%"),
-                                    thin_divider(),
-                                    rx.grid(rx.foreach(State.nages_pap, nage_button), columns="2", spacing="2", width="100%"),
-                                    thin_divider(),
-                                    rx.grid(rx.foreach(State.nages_dos, nage_button), columns="2", spacing="2", width="100%"),
-                                    thin_divider(),
-                                    rx.grid(rx.foreach(State.nages_4n,  nage_button), columns="2", spacing="2", width="100%"),
+                                    nage_group(State.nages_bra),
+                                    nage_group(State.nages_pap),
+                                    nage_group(State.nages_dos),
+                                    nage_group(State.nages_4n),
                                     nage_legend_ui(),
                                     spacing="2", width="100%",
                                 ),
@@ -2446,7 +2453,7 @@ def index():
                         rx.cond(
                             State.qualif_rows.length() > 0,
                             rx.vstack(
-                                rx.text("Qualifications", font_size="0.72em", font_weight="bold", color=rx.color("gray", 11)),
+                                rx.text(f"Qualifications {GRILLES_SAISON}", font_size="0.72em", font_weight="bold", color=rx.color("gray", 11)),
                                 rx.foreach(State.qualif_rows, qualif_row_ui),
                                 spacing="1", align_items="start",
                                 width="100%", padding="8px 12px",
@@ -2567,3 +2574,4 @@ app.add_page(index, route="/nageur/olivia",   on_load=State.on_load_route)
 app.add_page(index, route="/nageur/nathan",   on_load=State.on_load_route)
 app.add_page(index, route="/nageur/lise",     on_load=State.on_load_route)
 app.add_page(index, route="/nageur/anna",     on_load=State.on_load_route)
+app.add_page(index, route="/nageur/oscar",    on_load=State.on_load_route)
