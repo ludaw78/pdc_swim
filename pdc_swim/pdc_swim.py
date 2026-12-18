@@ -460,6 +460,71 @@ GRILLES = {
     },
 }
 
+# Grilles "Web Confrontation" (Championnats de Ligue AuRA U12/U13, saison GRILLES_SAISON).
+# Epreuve absente = pas de qualification (x dans le PDF).
+GRILLE_WEBCONF = {
+    "50m": {
+        "F": {
+            "U12": {
+                "50 NL": "36.07", "100 NL": "1:21.05", "200 NL": "2:57.31", "400 NL": "6:04.76",
+                "800 NL": "Voir règlement", "50 Dos": "43.89", "100 Dos": "1:32.19", "200 Dos": "3:24.68",
+                "50 Bra": "47.55", "100 Bra": "1:44.21", "200 Bra": "3:38.40", "50 Pap": "41.74",
+                "100 Pap": "1:38.88", "200 Pap": "3:37.05", "200 4 N": "3:22.95", "400 4 N": "Voir règlement",
+            },
+            "U13": {
+                "50 NL": "33.16", "100 NL": "1:12.76", "200 NL": "2:39.80", "400 NL": "5:42.23",
+                "800 NL": "Voir règlement", "50 Dos": "40.05", "100 Dos": "1:25.92", "200 Dos": "3:07.02",
+                "50 Bra": "43.48", "100 Bra": "1:34.67", "200 Bra": "3:21.13", "50 Pap": "37.14",
+                "100 Pap": "1:27.56", "200 Pap": "3:10.54", "200 4 N": "3:00.15", "400 4 N": "Voir règlement",
+            },
+        },
+        "M": {
+            "U12": {
+                "50 NL": "34.72", "100 NL": "1:16.65", "200 NL": "2:46.62", "400 NL": "6:02.01",
+                "50 Dos": "41.95", "100 Dos": "1:30.24", "200 Dos": "3:17.54", "50 Bra": "45.96",
+                "100 Bra": "1:38.74", "200 Bra": "3:25.35", "50 Pap": "37.31", "100 Pap": "1:30.62",
+                "200 4 N": "3:10.24",
+            },
+            "U13": {
+                "50 NL": "32.66", "100 NL": "1:11.97", "200 NL": "2:37.38", "400 NL": "5:37.97",
+                "800 NL": "Voir règlement", "50 Dos": "39.34", "100 Dos": "1:24.87", "200 Dos": "3:06.47",
+                "50 Bra": "42.79", "100 Bra": "1:33.53", "200 Bra": "3:18.69", "50 Pap": "35.49",
+                "100 Pap": "1:24.21", "200 Pap": "3:01.48", "200 4 N": "2:59.03", "400 4 N": "Voir règlement",
+            },
+        },
+    },
+    "25m": {
+        "F": {
+            "U12": {
+                "50 NL": "35.37", "100 NL": "1:19.85", "200 NL": "2:54.41", "400 NL": "5:58.56",
+                "800 NL": "Ranking", "50 Dos": "42.59", "100 Dos": "1:29.89", "200 Dos": "3:19.28",
+                "50 Bra": "46.85", "100 Bra": "1:42.31", "200 Bra": "3:33.90", "50 Pap": "41.14",
+                "100 Pap": "1:37.48", "200 Pap": "3:33.75", "200 4 N": "3:19.55", "400 4 N": "Ranking",
+            },
+            "U13": {
+                "50 NL": "32.46", "100 NL": "1:11.56", "200 NL": "2:36.90", "400 NL": "5:36.03",
+                "800 NL": "Ranking", "50 Dos": "38.75", "100 Dos": "1:23.62", "200 Dos": "3:01.62",
+                "50 Bra": "42.78", "100 Bra": "1:32.77", "200 Bra": "3:16.63", "50 Pap": "36.54",
+                "100 Pap": "1:26.16", "200 Pap": "3:07.24", "200 4 N": "2:56.75", "400 4 N": "Ranking",
+            },
+        },
+        "M": {
+            "U12": {
+                "50 NL": "34.02", "100 NL": "1:15.15", "200 NL": "2:43.02", "400 NL": "5:54.31",
+                "50 Dos": "40.45", "100 Dos": "1:27.24", "200 Dos": "3:10.64", "50 Bra": "44.86",
+                "100 Bra": "1:36.24", "200 Bra": "3:19.45", "50 Pap": "36.61", "100 Pap": "1:29.22",
+                "200 4 N": "3:06.14",
+            },
+            "U13": {
+                "50 NL": "31.96", "100 NL": "1:10.47", "200 NL": "2:33.78", "400 NL": "5:30.27",
+                "800 NL": "Ranking", "50 Dos": "37.84", "100 Dos": "1:21.87", "200 Dos": "2:59.57",
+                "50 Bra": "41.69", "100 Bra": "1:31.03", "200 Bra": "3:12.79", "50 Pap": "34.79",
+                "100 Pap": "1:22.81", "200 Pap": "2:58.18", "200 4 N": "2:54.93", "400 4 N": "Ranking",
+            },
+        },
+    },
+}
+
 NIVEAUX_QUALIF = [
     ("jaune",      "🟡", 'Ligue "Jaune"'),
     ("vert",       "🟢", 'Ligue "Vert"'),
@@ -1190,9 +1255,12 @@ class State(rx.State):
 
     @rx.var(cache=True)
     def qualif_rows(self) -> list[QualifRow]:
-        if self.current_bassin != "50m" or not self.selected_nage: return []
+        if not self.selected_nage: return []
         age = self.grille_age
-        if age < 14: return []
+        if age in (12, 13):
+            # U12/U13 : uniquement la Web Confrontation, en 50m comme en 25m
+            return self._webconf_rows(f"U{age}")
+        if age < 14 or self.current_bassin != "50m": return []
         cat_key = self.grille_category
         key = self.get_qualif_key(self.selected_nage)
         best = self.best_time_val
@@ -1223,6 +1291,26 @@ class State(rx.State):
                 qualif, ecart = False, "-"
             rows.append(QualifRow(picto=picto, label=label, temps=temps_fmt, ecart=ecart, qualif=qualif))
         return rows
+
+    def _webconf_rows(self, cat: str) -> list[QualifRow]:
+        temps = GRILLE_WEBCONF.get(self.current_bassin, {}).get(self.swimmer_gender, {}).get(cat, {}).get(
+            self.get_qualif_key(self.selected_nage))
+        if not temps: return []
+        ecart, qualif = "-", False
+        try:
+            secs = to_sec(temps) if temps[0].isdigit() else None
+        except ValueError:
+            secs = None
+        if secs is None:
+            ecart = ""   # "Voir reglement" / "Ranking" : pas de temps a comparer
+        else:
+            m = int(secs // 60)
+            temps = f"{m:02d}:{secs - m * 60:05.2f}"
+            if self.best_time_val:
+                diff = to_sec(self.best_time_val) - secs
+                qualif = diff <= 0
+                ecart = f"-{abs(diff):.2f}s" if qualif else f"+{diff:.2f}s"
+        return [QualifRow(picto="🌐", label="Web Confrontation", temps=temps, ecart=ecart, qualif=qualif)]
 
     # ── Résultats ─────────────────────────────────────────────────────────────
 
@@ -1687,7 +1775,7 @@ def qualif_row_ui(r: QualifRow) -> rx.Component:
     return rx.hstack(
         rx.text(r.picto, font_size="0.9em", width="22px"),
         rx.text(r.label, font_size="0.75em", color=rx.color("gray", 11), flex_grow="1"),
-        rx.text(r.temps, font_size="0.75em", font_weight="bold", color=rx.color("gray", 12), width="64px", text_align="right"),
+        rx.text(r.temps, font_size="0.75em", font_weight="bold", color=rx.color("gray", 12), min_width="64px", white_space="nowrap", text_align="right"),
         rx.text(r.ecart, font_size="0.72em", font_weight="bold",
             color=rx.cond(r.qualif, rx.color("green", 9), rx.color("red", 9)),
             width="60px", text_align="right",
